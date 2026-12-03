@@ -95,7 +95,7 @@ const change24 = (entry: { consensus_pubkey: Key; tokens: string }) => {
   }
 
   const displayTokens = format.tokenAmountNumber({
-    amount: parseInt(entry.tokens, 10).toString(),
+    amount: String(entry.tokens || '0').split('.')[0] || '0',
     denom: staking.params.bond_denom,
   });
   const coefficient = displayTokens / latestValue;
@@ -487,7 +487,7 @@ loadAvatars();
                       {{
                         format.formatToken(
                           {
-                            amount: parseInt(v.tokens).toString(),
+                            amount: String(v.tokens || '0').split('.')[0] || '0',
                             denom: staking.params.bond_denom,
                           },
                           true,
