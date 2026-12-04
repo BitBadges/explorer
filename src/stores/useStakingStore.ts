@@ -41,7 +41,8 @@ export const useStakingStore = defineStore('stakingStore', {
   getters: {
     totalPower(): number {
       const sum = (s: number, e: Validator) => {
-        return s + parseInt(e.delegator_shares);
+        const n = Number(e.delegator_shares);
+        return s + (Number.isFinite(n) ? n : 0);
       };
       return this.validators ? this.validators.reduce(sum, 0) : 0;
     },
