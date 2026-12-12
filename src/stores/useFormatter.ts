@@ -113,6 +113,8 @@ export const useFormatter = defineStore('formatter', {
     },
     specialDenom(denom: string) {
       switch (true) {
+        case denom === 'ubadge':
+          return 9;
         case denom.startsWith('u'):
           return 6;
         case denom.startsWith('a'):
@@ -164,8 +166,8 @@ export const useFormatter = defineStore('formatter', {
       if (asset) {
         // find the max exponent for display
         asset.denom_units.forEach((x) => {
-          if (x.exponent >= exponent) {
-            exponent = x.exponent;
+          if (Number(x.exponent) >= Number(exponent)) {
+            exponent = Number(x.exponent);
           }
         });
       }
@@ -192,7 +194,7 @@ export const useFormatter = defineStore('formatter', {
           let unit = { exponent: 0, denom: '' };
           // find the max exponent for display
           asset.denom_units.forEach((x) => {
-            if (x.exponent >= unit.exponent) {
+            if (Number(x.exponent) >= Number(unit.exponent)) {
               unit = x;
             }
           });
@@ -225,7 +227,7 @@ export const useFormatter = defineStore('formatter', {
           let unit = { exponent: 0, denom: '' };
           // find the max exponent for display
           conf.denom_units.forEach((x) => {
-            if (x.exponent >= unit.exponent) {
+            if (Number(x.exponent) >= Number(unit.exponent)) {
               unit = x;
             }
           });
@@ -261,7 +263,7 @@ export const useFormatter = defineStore('formatter', {
           let unit = { exponent: 0, denom: '' };
           // find the max exponent for display
           conf.denom_units.forEach((x) => {
-            if (x.exponent >= unit.exponent) {
+            if (Number(x.exponent) >= Number(unit.exponent)) {
               unit = x;
             }
           });
