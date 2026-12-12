@@ -24,6 +24,7 @@ function loadPlaywright() {
   const candidates = [
     'playwright',
     'playwright-core',
+    path.resolve(ROOT, '../../../bitbadges-monorepo/apps/frontend/node_modules/playwright'),
     path.resolve(ROOT, '../../bitbadges-monorepo/apps/frontend/node_modules/playwright'),
     path.resolve(ROOT, '../bitbadges-monorepo/apps/frontend/node_modules/playwright'),
   ];
@@ -68,15 +69,15 @@ function createMockLcdServer() {
     if (p.includes('/cosmos/base/tendermint/v1beta1/node_info')) {
       return send({
         default_node_info: { network: 'bitbadges-1', moniker: 'bitbadges-mock' },
-        application_version: { name: 'bitbadgeschaind', version: 'v36.0.0', cosmos_sdk_version: 'v0.55.1' },
+        application_version: { name: 'bitbadgeschaind', version: 'v37.0.0', cosmos_sdk_version: 'v0.55.1' },
       });
     }
     if (p.includes('/cosmos/bank/v1beta1/supply/by_denom')) {
-      return send({ amount: { denom: 'ubadge', amount: '100000000000000000' } });
+      return send({ amount: { denom: 'abadge', amount: '100000000000000000000000000' } });
     }
     if (p.includes('/cosmos/bank/v1beta1/supply')) {
       return send({
-        supply: [{ denom: 'ubadge', amount: '100000000000000000' }],
+        supply: [{ denom: 'abadge', amount: '100000000000000000000000000' }],
         pagination: { total: '1' },
       });
     }
@@ -86,10 +87,10 @@ function createMockLcdServer() {
           {
             description: 'The native staking token of BitBadges.',
             denom_units: [
-              { denom: 'ubadge', exponent: 0, aliases: ['microbadge'] },
-              { denom: 'badge', exponent: 9, aliases: ['BADGE'] },
+              { denom: 'abadge', exponent: 0, aliases: ['attobadge'] },
+              { denom: 'badge', exponent: 18, aliases: ['BADGE'] },
             ],
-            base: 'ubadge',
+            base: 'abadge',
             display: 'badge',
             name: 'BitBadges',
             symbol: 'BADGE',
@@ -100,7 +101,7 @@ function createMockLcdServer() {
     }
     if (p.includes('/cosmos/bank/v1beta1/balances/')) {
       return send({
-        balances: [{ denom: 'ubadge', amount: '125000000000' }],
+        balances: [{ denom: 'abadge', amount: '125000000000000000000' }],
         pagination: { total: '1' },
       });
     }
@@ -111,13 +112,13 @@ function createMockLcdServer() {
           max_validators: 100,
           max_entries: 7,
           historical_entries: 10000,
-          bond_denom: 'ubadge',
+          bond_denom: 'abadge',
         },
       });
     }
     if (p.includes('/cosmos/staking/v1beta1/pool')) {
       return send({
-        pool: { not_bonded_tokens: '1000000000000', bonded_tokens: '50000000000000000' },
+        pool: { not_bonded_tokens: '1000000000000000000000', bonded_tokens: '50000000000000000000000000' },
       });
     }
     if (p.includes('/cosmos/staking/v1beta1/validators')) {
@@ -128,8 +129,8 @@ function createMockLcdServer() {
             consensus_pubkey: { '@type': '/cosmos.crypto.ed25519.PubKey', key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' },
             jailed: false,
             status: 'BOND_STATUS_BONDED',
-            tokens: '50000000000000000',
-            delegator_shares: '50000000000000000.000000000000000000',
+            tokens: '50000000000000000000000000',
+            delegator_shares: '50000000000000000000000000.000000000000000000',
             description: { moniker: 'BitBadges Guardian', identity: '', website: '', details: '' },
             commission: { commission_rates: { rate: '0.050000000000000000', max_rate: '0.200000000000000000', max_change_rate: '0.010000000000000000' } },
           },
@@ -141,7 +142,7 @@ function createMockLcdServer() {
     if (p.includes('/cosmos/mint/v1beta1/params')) {
       return send({
         params: {
-          mint_denom: 'ubadge',
+          mint_denom: 'abadge',
           inflation_rate_change: '0.130000000000000000',
           inflation_max: '0.200000000000000000',
           inflation_min: '0.070000000000000000',
@@ -152,13 +153,15 @@ function createMockLcdServer() {
     }
     if (p.includes('/cosmos/slashing/v1beta1/params')) return send({ params: { signed_blocks_window: '10000', min_signed_per_window: '0.05', downtime_jail_duration: '600s', slash_fraction_double_sign: '0.05', slash_fraction_downtime: '0.01' } });
     if (p.includes('/cosmos/distribution/v1beta1/params')) return send({ params: { community_tax: '0.02', base_proposer_reward: '0.01', bonus_proposer_reward: '0.04', withdraw_addr_enabled: true } });
-    if (p.includes('/cosmos/distribution/v1beta1/community_pool')) return send({ pool: [] });
+    if (p.includes('/cosmos/distribution/v1beta1/community_pool')) {
+      return send({ pool: [{ denom: 'abadge', amount: '2500000000000000000000000.000000000000000000' }] });
+    }
     if (p.includes('/cosmos/distribution/v1beta1/delegators/')) return send({ rewards: [], total: [] });
     if (p.includes('/cosmos/gov/v1/proposals') || p.includes('/cosmos/gov/v1beta1/proposals')) return send({ proposals: [], pagination: { total: '0' } });
     if (p.includes('/cosmos/gov/')) {
       return send({
-        params: { min_deposit: [{ denom: 'ubadge', amount: '10000000000' }], voting_period: '604800s', quorum: '0.334', threshold: '0.500', veto_threshold: '0.334' },
-        deposit_params: { min_deposit: [{ denom: 'ubadge', amount: '10000000000' }], max_deposit_period: '604800s' },
+        params: { min_deposit: [{ denom: 'abadge', amount: '10000000000000000000' }], voting_period: '604800s', quorum: '0.334', threshold: '0.500', veto_threshold: '0.334' },
+        deposit_params: { min_deposit: [{ denom: 'abadge', amount: '10000000000000000000' }], max_deposit_period: '604800s' },
         voting_params: { voting_period: '604800s' },
         tally_params: { quorum: '0.334', threshold: '0.500', veto_threshold: '0.334' },
       });
@@ -251,14 +254,40 @@ async function main() {
       await route.continue();
     });
 
+    const isMock = !process.env.EXPLORER_LCD_URL;
     const routes = [
-      { name: 'Dashboard', path: '/BitBadges%20Mainnet', expectText: /13569062|BADGE|Supply/i },
-      { name: 'Staking', path: '/BitBadges%20Mainnet/staking', expectText: /BitBadges Guardian|Validators|Inflation/i },
-      { name: 'Supply', path: '/BitBadges%20Mainnet/supply', expectText: /BADGE|ubadge/i },
+      {
+        name: 'Dashboard',
+        path: '/BitBadges%20Mainnet',
+        expectText: /13569062|BADGE|Supply/i,
+        mockExpectText: /100,000,000[\s\S]*50,000,000[\s\S]*2\.5m BADGE/i,
+      },
+      {
+        name: 'Staking',
+        path: '/BitBadges%20Mainnet/staking',
+        expectText: /BitBadges Guardian|Validators|Inflation/i,
+        mockExpectText: /BitBadges Guardian[\s\S]*50,000,000/i,
+      },
+      {
+        name: 'Supply',
+        path: '/BitBadges%20Mainnet/supply',
+        expectText: /BADGE|abadge/i,
+        mockExpectText: /BADGE[\s\S]*100,000,000[\s\S]*abadge/i,
+      },
       { name: 'Blocks', path: '/BitBadges%20Mainnet/block', expectText: /RECENT|Blocks/i },
       { name: 'Governance', path: '/BitBadges%20Mainnet/gov', expectText: /Voting|Passed|Proposals|Governance/i },
-      { name: 'Params', path: '/BitBadges%20Mainnet/params', expectText: /bitbadges-1|staking/i },
-      { name: 'Account', path: `/BitBadges%20Mainnet/account/${SAMPLE_ADDR}`, expectText: new RegExp(SAMPLE_ADDR) },
+      {
+        name: 'Params',
+        path: '/BitBadges%20Mainnet/params',
+        expectText: /bitbadges-1|staking/i,
+        mockExpectText: /50M\/100M[\s\S]*abadge/i,
+      },
+      {
+        name: 'Account',
+        path: `/BitBadges%20Mainnet/account/${SAMPLE_ADDR}`,
+        expectText: new RegExp(SAMPLE_ADDR),
+        mockExpectText: /125\s+BADGE/i,
+      },
     ];
 
     const failures = [];
@@ -268,7 +297,7 @@ async function main() {
       const text = await page.evaluate(() => document.body?.innerText || '');
       const hasNaN = /\bNaN\b/.test(text);
       const hasSci = /\d+\.\d+e\+\d+/i.test(text);
-      const matched = r.expectText.test(text);
+      const matched = r.expectText.test(text) && (!isMock || !r.mockExpectText || r.mockExpectText.test(text));
       console.log(`[Explorer:${r.name}] len=${text.length} matched=${matched} NaN=${hasNaN} sci=${hasSci}`);
       if (text.length < 80 || hasNaN || hasSci || !matched) {
         failures.push({ name: r.name, len: text.length, matched, hasNaN, hasSci, snippet: text.replace(/\s+/g, ' ').slice(0, 220) });
