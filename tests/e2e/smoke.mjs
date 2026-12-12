@@ -226,8 +226,15 @@ async function main() {
 
     await page.route('**/*', async (route) => {
       const url = route.request().url();
-      if (url.startsWith('https://lcd.bitbadges.io')) {
-        const target = url.replace('https://lcd.bitbadges.io', lcdTarget);
+      let parsed;
+      try {
+        parsed = new URL(url);
+      } catch {
+        await route.continue();
+        return;
+      }
+      if (parsed.protocol === 'https:' && parsed.hostname === 'lcd.bitbadges.io') {
+        const target = `${lcdTarget}${parsed.pathname}${parsed.search}`;
         const resp = await fetch(target, { method: route.request().method() });
         const body = Buffer.from(await resp.arrayBuffer());
         await route.fulfill({
@@ -237,7 +244,7 @@ async function main() {
         });
         return;
       }
-      if (url.startsWith('https://api.coingecko.com') || url.startsWith('https://metadata.ping.pub') || url.includes('coingecko')) {
+      if (parsed.hostname === 'api.coingecko.com' || parsed.hostname === 'metadata.ping.pub') {
         await route.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{}' });
         return;
       }
