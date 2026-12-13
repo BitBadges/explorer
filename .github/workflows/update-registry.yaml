@@ -19,7 +19,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          token: ${{ secrets.GH_TOKEN }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -54,13 +53,15 @@ jobs:
       - name: Open PR
         id: pr
         if: steps.check-changes.outputs.no-changes == 'false'
-        # Default branches require signed commits (BB-445). peter-evans/create-pull-request
-        # only signs with GITHUB_TOKEN/App tokens, and this job uses a PAT so the PR
-        # triggers CI. The script commits through GraphQL createCommitOnBranch, which
-        # GitHub signs for any token, and fails if the commit is not Verified.
+        # Default branches require signed commits (BB-445). The script commits through
+        # GraphQL createCommitOnBranch, which GitHub signs, and fails if the commit is
+        # not Verified.
         working-directory: ${{ github.workspace }}
         env:
-          SIGNED_PR_TOKEN: ${{ secrets.GH_TOKEN }}
+          # GITHUB_TOKEN: the old GH_TOKEN PAT no longer authenticates (this job has
+          # failed at checkout since at least Apr 2026). PRs it opens do not trigger
+          # other workflows; this repo has no required checks.
+          SIGNED_PR_TOKEN: ${{ github.token }}
           BASE: master
           BRANCH: update-registry-assets
           COMMIT_MESSAGE: "chore: update bitbadges registry assets"
