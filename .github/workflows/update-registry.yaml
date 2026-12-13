@@ -51,14 +51,22 @@ jobs:
             echo "Changes detected in bitbadges.json"
           fi
 
-      - name: Create Pull Request
+      - name: Open PR
+        id: pr
         if: steps.check-changes.outputs.no-changes == 'false'
-        uses: peter-evans/create-pull-request@4e1beaa7521e8b457b572c090b25bd3db56bf1c5 # v5
-        with:
-          token: ${{ secrets.GH_TOKEN }}
-          commit-message: "chore: update bitbadges registry assets"
-          title: "🔄 Update BitBadges Registry Assets"
-          body: |
+        # Default branches require signed commits (BB-445). peter-evans/create-pull-request
+        # only signs with GITHUB_TOKEN/App tokens, and this job uses a PAT so the PR
+        # triggers CI. The script commits through GraphQL createCommitOnBranch, which
+        # GitHub signs for any token, and fails if the commit is not Verified.
+        working-directory: ${{ github.workspace }}
+        env:
+          SIGNED_PR_TOKEN: ${{ secrets.GH_TOKEN }}
+          BASE: master
+          BRANCH: update-registry-assets
+          COMMIT_MESSAGE: "chore: update bitbadges registry assets"
+          PR_TITLE: "🔄 Update BitBadges Registry Assets"
+          ADD_PATHS: chains/mainnet/bitbadges.json
+          PR_BODY: |
             ## 🤖 Automated Registry Update
 
             This PR was automatically generated to update the BitBadges registry assets.
@@ -74,10 +82,8 @@ jobs:
             ---
 
             **Note:** This is an automated PR. Please review the changes before merging.
-          branch: update-registry-assets
-          delete-branch: true
-          base: master
-          labels: |
+          LABELS: |
             automated
             registry-update
             dependencies
+        run: node .github/scripts/signed-pr.mjs
