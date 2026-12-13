@@ -152,7 +152,7 @@ export async function generateExplorerAssetRegistry() {
 
 async function updateBitBadgesJson(newAssets: AssetRegistryAsset[]) {
   try {
-    const bitbadgesJsonPath = path.join(process.cwd(), 'chains', 'mainnet', 'bitbadges.json');
+    const bitbadgesJsonPath = path.join(process.cwd(), 'chains', 'mainnet', 'bitbadges-mainnet.json');
 
     // Read existing bitbadges.json
     const existingConfig: BitBadgesChainConfig = JSON.parse(fs.readFileSync(bitbadgesJsonPath, 'utf8'));
@@ -190,4 +190,7 @@ async function updateBitBadgesJson(newAssets: AssetRegistryAsset[]) {
   if (process.env.BENCHMARK_MODE !== 'true') {
     await generateExplorerAssetRegistry();
   }
-})().catch(console.error);
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
