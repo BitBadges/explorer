@@ -20,23 +20,45 @@
   "logo": "https://github.com/cosmos/chain-registry/blob/master/bitbadges/images/badge_logo.png?raw=true",
   "assets": [
     {
-      "base": "ubadge",
-      "symbol": "BADGE",
-      "exponent": "9",
-      "logo": "https://github.com/cosmos/chain-registry/blob/master/bitbadges/images/badge_logo.png?raw=true"
-    },
-    {
       "base": "badges:40:test",
       "symbol": "TESTZERO",
       "exponent": "0",
+      "logo": "",
       "type_asset": "sdk.coin"
     },
     {
       "base": "badges:49:chaosnet",
-      "symbol": "CHAOS",
+      "symbol": "uCHAOS",
+      "exponent": "0",
+      "logo": "",
+      "type_asset": "sdk.coin"
+    },
+    {
+      "base": "badges:63:ibcexample",
+      "symbol": "EX",
+      "exponent": "0",
+      "logo": "",
+      "type_asset": "sdk.coin"
+    },
+    {
+      "base": "badges:69:utoken",
+      "symbol": "MEGA",
+      "exponent": "2",
+      "logo": "",
+      "type_asset": "sdk.coin"
+    },
+    {
+      "base": "badges:69:utokentwo",
+      "symbol": "MEGATWO",
+      "exponent": "2",
+      "logo": "",
+      "type_asset": "sdk.coin"
+    },
+    {
+      "base": "ubadge",
+      "symbol": "BADGE",
       "exponent": "9",
-      "type_asset": "sdk.coin",
-      "logo": "https://bitbadges.io/_next/image?url=%2Fimages%2Fchaos.png&w=128&q=75"
+      "logo": "https://github.com/cosmos/chain-registry/blob/master/bitbadges/images/badge_logo.png?raw=true"
     }
   ]
 }
