@@ -262,6 +262,39 @@ async function main() {
     ];
 
     const failures = [];
+
+    // Verify optimized multi-size favicon.ico (< 15 KB) and valid ICO header
+    const faviconResp = await fetch(`${previewUrl}/favicon.ico`);
+    const faviconBuf = Buffer.from(await faviconResp.arrayBuffer());
+    const icoCount = faviconBuf.length >= 6 ? faviconBuf.readUInt16LE(4) : 0;
+    const isIco =
+      faviconBuf.length >= 6 &&
+      faviconBuf.readUInt16LE(0) === 0 &&
+      faviconBuf.readUInt16LE(2) === 1 &&
+      icoCount >= 3;
+    console.log(`[Explorer:Favicon] status=${faviconResp.status} bytes=${faviconBuf.length} icons=${icoCount} validIco=${isIco}`);
+    if (faviconResp.status !== 200 || !isIco || faviconBuf.length >= 15360) {
+      failures.push({ name: 'Favicon', status: faviconResp.status, bytes: faviconBuf.length, icoCount, isIco });
+    }
+
+    // Verify robots.txt blocks unbounded /block/* & /tx/* crawling while keeping landing pages indexable
+    const robotsResp = await fetch(`${previewUrl}/robots.txt`);
+    const robotsText = await robotsResp.text();
+    const requiredRobotsRules = [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /block/',
+      'Disallow: /tx/',
+      'Disallow: /*/block/',
+      'Disallow: /*/tx/',
+      'Sitemap: https://explorer.bitbadges.io/sitemap.xml',
+    ];
+    const missingRobotsRules = requiredRobotsRules.filter((rule) => !robotsText.includes(rule));
+    console.log(`[Explorer:Robots] status=${robotsResp.status} missingRules=${missingRobotsRules.length}`);
+    if (robotsResp.status !== 200 || missingRobotsRules.length > 0) {
+      failures.push({ name: 'Robots', status: robotsResp.status, missingRobotsRules });
+    }
+
     for (const r of routes) {
       await page.goto(`${previewUrl}${r.path}`, { waitUntil: 'networkidle', timeout: 25000 }).catch(() => {});
       await page.waitForTimeout(1500);
@@ -269,10 +302,46 @@ async function main() {
       const hasNaN = /\bNaN\b/.test(text);
       const hasSci = /\d+\.\d+e\+\d+/i.test(text);
       const matched = r.expectText.test(text);
-      console.log(`[Explorer:${r.name}] len=${text.length} matched=${matched} NaN=${hasNaN} sci=${hasSci}`);
-      if (text.length < 80 || hasNaN || hasSci || !matched) {
-        failures.push({ name: r.name, len: text.length, matched, hasNaN, hasSci, snippet: text.replace(/\s+/g, ' ').slice(0, 220) });
+      const robotsMeta = await page.evaluate(() => document.head.querySelector('meta[name="robots"]')?.getAttribute('content') || null);
+      console.log(`[Explorer:${r.name}] len=${text.length} matched=${matched} NaN=${hasNaN} sci=${hasSci} robotsMeta=${robotsMeta}`);
+      if (text.length < 80 || hasNaN || hasSci || !matched || robotsMeta !== null) {
+        failures.push({ name: r.name, len: text.length, matched, hasNaN, hasSci, robotsMeta, snippet: text.replace(/\s+/g, ' ').slice(0, 220) });
       }
+    }
+
+    // Verify historical block & tx detail routes emit noindex, nofollow meta directive and rel="nofollow" pagination
+    await page.goto(`${previewUrl}/BitBadges%20Mainnet/block/13569062`, { waitUntil: 'networkidle', timeout: 25000 }).catch(() => {});
+    await page.waitForTimeout(1000);
+    const blockRobotsMeta = await page.evaluate(() => document.head.querySelector('meta[name="robots"]')?.getAttribute('content') || null);
+    const blockPaginationRels = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('a[href$="/block/13569061"], a[href$="/block/13569063"]')).map((a) =>
+        a.getAttribute('rel')
+      )
+    );
+    console.log(`[Explorer:BlockDetailRobots] robotsMeta=${blockRobotsMeta} paginationRels=${JSON.stringify(blockPaginationRels)}`);
+    if (
+      blockRobotsMeta !== 'noindex, nofollow' ||
+      blockPaginationRels.length < 2 ||
+      blockPaginationRels.some((rel) => rel !== 'nofollow')
+    ) {
+      failures.push({ name: 'BlockDetailRobots', robotsMeta: blockRobotsMeta, blockPaginationRels });
+    }
+
+    await page.goto(`${previewUrl}/BitBadges%20Mainnet/tx/AABBCCDD`, { waitUntil: 'networkidle', timeout: 25000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const txRobotsMeta = await page.evaluate(() => document.head.querySelector('meta[name="robots"]')?.getAttribute('content') || null);
+    console.log(`[Explorer:TxDetailRobots] robotsMeta=${txRobotsMeta}`);
+    if (txRobotsMeta !== 'noindex, nofollow') {
+      failures.push({ name: 'TxDetailRobots', robotsMeta: txRobotsMeta });
+    }
+
+    // Verify client-side SPA navigation back to a top-level route clears the managed noindex meta directive
+    await page.locator('a[href="/"]').first().click({ force: true });
+    await page.waitForTimeout(500);
+    const landingRobotsMeta = await page.evaluate(() => document.head.querySelector('meta[name="robots"]')?.getAttribute('content') || null);
+    console.log(`[Explorer:LandingRobotsCleared] path=${new URL(page.url()).pathname} robotsMeta=${landingRobotsMeta}`);
+    if (landingRobotsMeta !== null) {
+      failures.push({ name: 'LandingRobotsCleared', path: new URL(page.url()).pathname, robotsMeta: landingRobotsMeta });
     }
 
     if (pageErrors.length > 0 || failures.length > 0) {
