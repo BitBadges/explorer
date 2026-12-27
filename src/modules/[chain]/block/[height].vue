@@ -142,12 +142,14 @@ onBeforeRouteUpdate(async (to, from, next) => {
             </a>
             <RouterLink
               :to="`/${store.blockchain.chainName}/block/${height - 1}`"
+              rel="nofollow"
               class="btn btn-primary btn-sm p-1 text-2xl"
             >
               <Icon icon="mdi-arrow-left" class="w-full h-full" />
             </RouterLink>
             <RouterLink
               :to="`/${store.blockchain.chainName}/block/${height + 1}`"
+              rel="nofollow"
               class="btn btn-primary btn-sm p-1 text-2xl"
             >
               <Icon icon="mdi-arrow-right" class="w-full h-full" />

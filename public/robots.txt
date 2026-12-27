@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /block/
+Disallow: /tx/
+Disallow: /*/block/
+Disallow: /*/tx/
+Disallow: /BitBadges%20Mainnet/block/
+Disallow: /BitBadges%20Mainnet/tx/
+Disallow: /BitBadges%20Testnet/block/
+Disallow: /BitBadges%20Testnet/tx/
 
 Sitemap: https://explorer.bitbadges.io/sitemap.xml
